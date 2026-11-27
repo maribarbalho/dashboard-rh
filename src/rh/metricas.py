@@ -89,7 +89,8 @@ def desempenho(df: pd.DataFrame) -> dict:
     for n in NIVEIS:
         g = a[a["Nível"] == n]
         if len(g) >= 10:
-            por_nivel[n] = float(g["Avaliação do Funcionário"].corr(g["Salario Base"], method="spearman"))
+            # Spearman = Pearson entre os postos (evita depender do scipy).
+            por_nivel[n] = float(g["Avaliação do Funcionário"].rank().corr(g["Salario Base"].rank()))
     comp = a.groupby("Área")[COMPETENCIAS].mean().round(2)
     desl = df.groupby("Status")[["Avaliação do Funcionário", "Horas Extras", "Tempo de Casa"]].median()
     return {"spearman_por_nivel": por_nivel, "competencias_por_area": comp, "ativos_x_desligados": desl}

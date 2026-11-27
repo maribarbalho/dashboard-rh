@@ -66,3 +66,17 @@ def test_ferias_passivo_formula():
     f = M.ferias(d)
     assert f["passivo_estimado"] == pytest.approx(30 * 100 * 4 / 3 + 45 * 200 * 4 / 3)
     assert f["acima_30_dias"] == 1
+
+
+def test_spearman_sem_scipy_bate_com_definicao():
+    d = pd.DataFrame({"Ativo": True, "Nível": pd.Categorical(["Analista"] * 12, categories=["Estagiário", "Analista", "Coordenador", "Gerente", "Diretor"]),
+                      "Avaliação do Funcionário": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+                      "Salario Base": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 5],
+                      "Área": "A", "Horas Extras": 0, "Tempo de Casa": 1.0, "Status": "Ativo",
+                      **{c: 5 for c in ["Trabalho em Equipe", "Liderança", "Comunicação", "Iniciativa", "Organização"]}})
+    r = M.desempenho(d)["spearman_por_nivel"]["Analista"]
+    n = 12
+    rx = d["Avaliação do Funcionário"].rank().to_numpy()
+    ry = d["Salario Base"].rank().to_numpy()
+    esperado = 1 - 6 * ((rx - ry) ** 2).sum() / (n * (n**2 - 1))
+    assert r == pytest.approx(esperado)
